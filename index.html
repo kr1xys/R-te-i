@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viesu nams Rīteņi</title>
+    
+    <!-- Tailwind CSS (Dizainam) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons (Ikonām) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Vienmērīgai ritināšanai (smooth scrolling) */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Pielāgots izbalēšanas efekts formām */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- JAUNĀS ANIMĀCIJAS --- */
+        
+        /* Fona attēla lēna pietuvināšana (Ken Burns effect) */
+        .animate-bg-zoom {
+            animation: bgZoom 25s linear infinite alternate;
+        }
+        @keyframes bgZoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.15); }
+        }
+
+        /* Sākuma teksta ielādes animācijas */
+        .hero-text-animate {
+            animation: heroFadeInUp 1s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .hero-text-delay-1 { animation-delay: 0.2s; }
+        .hero-text-delay-2 { animation-delay: 0.5s; }
+        
+        @keyframes heroFadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ritināšanas (Scroll Reveal) animācijas klases */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Reveal aizkaves pamazām parādošiem elementiem */
+        .reveal-delay-100 { transition-delay: 100ms; }
+        .reveal-delay-200 { transition-delay: 200ms; }
+        .reveal-delay-300 { transition-delay: 300ms; }
+    </style>
+</head>
+<body class="bg-stone-50 font-sans text-stone-800 min-h-screen overflow-x-hidden">
+
+    <!-- Navigācija -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 bg-transparent py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <div class="flex-shrink-0 flex items-center">
+                    <span id="logo-text" class="font-serif text-2xl font-bold tracking-wider text-white transition-colors duration-300">
+                        RĪTEŅI
+                    </span>
+                </div>
+                
+                <!-- Datoru izvēlne un Valodu slēdzis -->
+                <div class="hidden md:flex space-x-4 lg:space-x-6 items-center">
+                    <a href="#sākums" data-i18n="nav_home" class="desktop-link px-3 py-2 rounded-md text-base font-bold uppercase tracking-wider transition-all duration-300 text-white hover:bg-white/20">Sākums</a>
+                    <a href="#mītnes" data-i18n="nav_acc" class="desktop-link px-3 py-2 rounded-md text-base font-bold uppercase tracking-wider transition-all duration-300 text-white hover:bg-white/20">Mītnes</a>
+                    <a href="#aktivitātes" data-i18n="nav_act" class="desktop-link px-3 py-2 rounded-md text-base font-bold uppercase tracking-wider transition-all duration-300 text-white hover:bg-white/20">Aktivitātes</a>
+                    <a href="#atsauksmes" data-i18n="nav_rev" class="desktop-link px-3 py-2 rounded-md text-base font-bold uppercase tracking-wider transition-all duration-300 text-white hover:bg-white/20">Atsauksmes</a>
+                    <a href="#kontakti" data-i18n="nav_cont" class="desktop-link px-3 py-2 rounded-md text-base font-bold uppercase tracking-wider transition-all duration-300 text-white hover:bg-white/20">Kontakti</a>
+                    
+                    <!-- Valodu slēdzis -->
+                    <div class="flex items-center space-x-1.5 border-2 border-white/40 bg-black/10 rounded-full px-4 py-1.5 ml-2">
+                        <button onclick="changeLang('lv')" class="lang-btn opacity-100 text-white text-sm font-bold hover:text-emerald-400 transition-colors" data-lang="lv">LV</button>
+                        <span class="text-white/50 text-sm">|</span>
+                        <button onclick="changeLang('en')" class="lang-btn opacity-60 text-white text-sm font-bold hover:text-emerald-400 hover:opacity-100 transition-colors" data-lang="en">EN</button>
+                        <span class="text-white/50 text-sm">|</span>
+                        <button onclick="changeLang('ru')" class="lang-btn opacity-60 text-white text-sm font-bold hover:text-emerald-400 hover:opacity-100 transition-colors" data-lang="ru">RU</button>
+                    </div>
+
+                    <button onclick="openBooking('Viesu māja')" data-i18n="btn_book" class="bg-emerald-700 hover:bg-emerald-600 text-white px-6 py-2.5 rounded-full font-bold transition-all duration-300 shadow-lg hover:shadow-emerald-700/50 transform hover:-translate-y-1 ml-2">
+                        Rezervēt
+                    </button>
+                </div>
+
+                <!-- Mobilo ierīču izvēlnes poga un Valodu slēdzis -->
+                <div class="md:hidden flex items-center gap-3">
+                    <!-- Mobilais valodu slēdzis -->
+                    <div class="flex items-center space-x-1 border border-white/40 bg-black/10 rounded-md px-2 py-1.5">
+                        <button onclick="changeLang('lv')" class="lang-btn opacity-100 text-white text-sm font-bold" data-lang="lv">LV</button>
+                        <span class="text-white/50 text-xs">|</span>
+                        <button onclick="changeLang('en')" class="lang-btn opacity-60 text-white text-sm font-bold" data-lang="en">EN</button>
+                        <span class="text-white/50 text-xs">|</span>
+                        <button onclick="changeLang('ru')" class="lang-btn opacity-60 text-white text-sm font-bold" data-lang="ru">RU</button>
+                    </div>
+
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="text-white bg-black/20 p-2 rounded-lg transition-colors hover:bg-black/40 duration-200" aria-label="Atvērt izvēlni">
+                        <i data-lucide="menu" id="menu-icon-open"></i>
+                        <i data-lucide="x" id="menu-icon-close" class="hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobilo ierīču izvēlnes panelis -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-xl absolute w-full left-0 top-full origin-top transition-transform duration-300">
+            <div class="px-4 pt-2 pb-6 space-y-2 flex flex-col">
+                <a href="#sākums" data-i18n="nav_home" onclick="toggleMobileMenu()" class="block px-3 py-3 text-base font-medium text-stone-800 border-b border-stone-100 uppercase tracking-wide hover:bg-stone-50 transition-colors">Sākums</a>
+                <a href="#mītnes" data-i18n="nav_acc" onclick="toggleMobileMenu()" class="block px-3 py-3 text-base font-medium text-stone-800 border-b border-stone-100 uppercase tracking-wide hover:bg-stone-50 transition-colors">Mītnes</a>
+                <a href="#aktivitātes" data-i18n="nav_act" onclick="toggleMobileMenu()" class="block px-3 py-3 text-base font-medium text-stone-800 border-b border-stone-100 uppercase tracking-wide hover:bg-stone-50 transition-colors">Aktivitātes</a>
+                <a href="#atsauksmes" data-i18n="nav_rev" onclick="toggleMobileMenu()" class="block px-3 py-3 text-base font-medium text-stone-800 border-b border-stone-100 uppercase tracking-wide hover:bg-stone-50 transition-colors">Atsauksmes</a>
+                <a href="#kontakti" data-i18n="nav_cont" onclick="toggleMobileMenu()" class="block px-3 py-3 text-base font-medium text-stone-800 border-b border-stone-100 uppercase tracking-wide hover:bg-stone-50 transition-colors">Kontakti</a>
+                <button onclick="toggleMobileMenu(); openBooking('Viesu māja');" data-i18n="btn_book_now" class="mt-4 w-full bg-emerald-700 hover:bg-emerald-600 text-white px-6 py-3 rounded-md font-medium text-center uppercase tracking-wide transition-colors shadow-md">
+                    Rezervēt tūlīt
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sākuma ekrāns (Hero Section) -->
+    <section id="sākums" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://site-665584.mozfiles.com/files/665584/galleries/15122503/large/DJI_20240529133535_0046_D.JPG?8907518" alt="Mierīga jūra un daba" class="w-full h-full object-cover animate-bg-zoom origin-center" />
+            <div class="absolute inset-0 bg-stone-900/40"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-16">
+            <h1 data-i18n="hero_title" class="hero-text-animate text-4xl md:text-6xl lg:text-7xl font-serif text-white font-bold mb-6 drop-shadow-lg">
+                Mierīga atpūta pie jūras
+            </h1>
+            <p data-i18n="hero_desc" class="hero-text-animate hero-text-delay-1 text-lg md:text-xl text-stone-100 mb-10 max-w-2xl mx-auto font-light tracking-wide drop-shadow-md">
+                Viesu nams &laquo;Rīteņi&raquo; atrodas Ķesterciemā, tikai 300 metru jeb 4 minūšu pastaigas attālumā no jūras krasta.
+            </p>
+            <div class="hero-text-animate hero-text-delay-2 flex flex-col sm:flex-row justify-center items-center gap-4">
+                <button data-i18n="btn_req" onclick="openBooking('Viesu māja')" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-600 text-white px-8 py-4 rounded-full font-medium text-lg transition-all duration-300 shadow-xl hover:shadow-emerald-700/50 transform hover:-translate-y-1">
+                    Pieteikt atpūtu
+                </button>
+                <a href="#mītnes" data-i18n="btn_view" class="w-full sm:w-auto bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-8 py-4 rounded-full font-medium text-lg transition-all duration-300 border border-white/40 flex justify-center items-center hover:shadow-lg transform hover:-translate-y-1">
+                    Apskatīt piedāvājumu
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Funkciju (Features) sadaļa -->
+    <section class="py-16 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- 1. Iezīme -->
+                <div class="reveal flex flex-col items-center text-center p-6 group cursor-default">
+                    <div class="w-16 h-16 bg-sky-100 rounded-full flex items-center justify-center text-sky-600 mb-4 transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-sky-200">
+                        <i data-lucide="waves" class="w-8 h-8 transition-transform duration-300 group-hover:scale-110"></i>
+                    </div>
+                    <h3 data-i18n="feat_1_title" class="text-xl font-bold mb-2 transition-colors duration-300 group-hover:text-sky-600">Tuvu Jūrai</h3>
+                    <p data-i18n="feat_1_desc" class="text-stone-600">Jūra atrodas tikai 300 m attālumā, 4 minūšu rāmā pastaigā caur priežu mežu.</p>
+                </div>
+                <!-- 2. Iezīme -->
+                <div class="reveal reveal-delay-100 flex flex-col items-center text-center p-6 group cursor-default">
+                    <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 mb-4 transition-all duration-300 group-hover:bg-emerald-500 group-hover:text-white group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-emerald-200">
+                        <i data-lucide="users" class="w-8 h-8 transition-transform duration-300 group-hover:scale-110"></i>
+                    </div>
+                    <h3 data-i18n="feat_2_title" class="text-xl font-bold mb-2 transition-colors duration-300 group-hover:text-emerald-600">Ģimenēm Draudzīgs</h3>
+                    <p data-i18n="feat_2_desc" class="text-stone-600">Plaša teritorija, volejbola un basketbola laukumi, vieta dažādām spēlēm.</p>
+                </div>
+                <!-- 3. Iezīme -->
+                <div class="reveal reveal-delay-200 flex flex-col items-center text-center p-6 group cursor-default">
+                    <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 mb-4 transition-all duration-300 group-hover:bg-orange-500 group-hover:text-white group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-orange-200">
+                        <i data-lucide="flame" class="w-8 h-8 transition-transform duration-300 group-hover:scale-110"></i>
+                    </div>
+                    <h3 data-i18n="feat_3_title" class="text-xl font-bold mb-2 transition-colors duration-300 group-hover:text-orange-600">Pirts un Kubls</h3>
+                    <p data-i18n="feat_3_desc" class="text-stone-600">Sildoša pirtiņa un relaksējošs karsts kubls vakaros zem zvaigžņotām debesīm.</p>
+                </div>
+                <!-- 4. Iezīme -->
+                <div class="reveal reveal-delay-300 flex flex-col items-center text-center p-6 group cursor-default">
+                    <div class="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center text-stone-600 mb-4 transition-all duration-300 group-hover:bg-stone-600 group-hover:text-white group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-stone-200">
+                        <i data-lucide="home" class="w-8 h-8 transition-transform duration-300 group-hover:scale-110"></i>
+                    </div>
+                    <h3 data-i18n="feat_4_title" class="text-xl font-bold mb-2 transition-colors duration-300 group-hover:text-stone-600">Viss Atpūtai</h3>
+                    <p data-i18n="feat_4_desc" class="text-stone-600">Teritorijā pieejama lapene ar galdiem un krēsliem, kā arī vieta grilēšanai.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mītņu (Accommodations) sadaļa -->
+    <section id="mītnes" class="py-20 bg-stone-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal text-center mb-16">
+                <h2 data-i18n="acc_title" class="text-3xl md:text-4xl font-serif font-bold text-emerald-900 mb-4">Mūsu Piedāvājums</h2>
+                <p data-i18n="acc_desc" class="text-lg text-stone-600 max-w-2xl mx-auto">
+                    Izīrēt iespējams gan atsevišķus numuriņus un brīvdienu mājiņas, gan visu viesu namu kopumā. Izvēlieties sev piemērotāko!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+                
+                <!-- Viesu māja -->
+                <div class="reveal bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group flex flex-col h-full cursor-pointer" onclick="openBooking('Viesu māja')">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://site-665584.mozfiles.com/files/665584/galleries/15109374/large/0N0A2315.jpg?8907489" alt="Viesu māja" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <h3 data-i18n="acc_1_title" class="absolute bottom-4 left-6 text-2xl font-bold text-white transform group-hover:translate-x-2 transition-transform duration-300">Viesu māja</h3>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow relative">
+                        <p data-i18n="acc_1_desc" class="text-stone-600 mb-6 flex-grow">Plašs un mājīgs viesu nams lielākām kompānijām un ģimenēm.</p>
+                        <button class="w-full border-2 border-emerald-700 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white py-3 rounded-lg font-semibold transition-all duration-300 flex justify-center items-center gap-2">
+                            <span data-i18n="btn_book">Rezervēt</span> <i data-lucide="chevron-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Brīvdienu mājas -->
+                <div class="reveal reveal-delay-100 bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group flex flex-col h-full cursor-pointer" onclick="openBooking('Brīvdienu mājas')">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://site-665584.mozfiles.com/files/665584/galleries/26655348/large/20200809_221332-1.jpg?4971752" alt="Brīvdienu mājas" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <h3 data-i18n="acc_2_title" class="absolute bottom-4 left-6 text-2xl font-bold text-white transform group-hover:translate-x-2 transition-transform duration-300">Brīvdienu mājas</h3>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <p data-i18n="acc_2_desc" class="text-stone-600 mb-6 flex-grow">3 atsevišķas, mājīgas brīvdienu mājiņas mierīgai atpūtai ar terasi.</p>
+                        <button class="w-full border-2 border-emerald-700 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white py-3 rounded-lg font-semibold transition-all duration-300 flex justify-center items-center gap-2">
+                            <span data-i18n="btn_book">Rezervēt</span> <i data-lucide="chevron-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pirts un kubls -->
+                <div class="reveal bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group flex flex-col h-full cursor-pointer" onclick="openBooking('Pirts un kubls')">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://site-665584.mozfiles.com/files/665584/galleries/15122665/large/IMG-20180523-WA0008.jpg?3151061" alt="Pirts un kubls" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <h3 data-i18n="acc_3_title" class="absolute bottom-4 left-6 text-2xl font-bold text-white transform group-hover:translate-x-2 transition-transform duration-300">Pirts un kubls</h3>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <p data-i18n="acc_3_desc" class="text-stone-600 mb-6 flex-grow">Atsevišķa pirts māja ar atpūtas telpu, kamīnu un karsto kublu zvaigžņotām naktīm.</p>
+                        <button class="w-full border-2 border-emerald-700 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white py-3 rounded-lg font-semibold transition-all duration-300 flex justify-center items-center gap-2">
+                            <span data-i18n="btn_book">Rezervēt</span> <i data-lucide="chevron-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banketu zāle -->
+                <div class="reveal reveal-delay-100 bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group flex flex-col h-full cursor-pointer" onclick="openBooking('Banketu zāle')">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="https://site-665584.mozfiles.com/files/665584/galleries/15122634/large/IMG-20200901-WA0006.jpg?4781239" alt="Banketu zāle" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <h3 data-i18n="acc_4_title" class="absolute bottom-4 left-6 text-2xl font-bold text-white transform group-hover:translate-x-2 transition-transform duration-300">Banketu zāle</h3>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <p data-i18n="acc_4_desc" class="text-stone-600 mb-6 flex-grow">Lieliska vieta kāzām, jubilejām vai korporatīvajiem pasākumiem.</p>
+                        <button class="w-full border-2 border-emerald-700 text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white py-3 rounded-lg font-semibold transition-all duration-300 flex justify-center items-center gap-2">
+                            <span data-i18n="btn_book">Rezervēt</span> <i data-lucide="chevron-right" class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Aktivitāšu un Apkārtnes sadaļa -->
+    <section id="aktivitātes" class="py-20 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal text-center mb-16">
+                <h2 data-i18n="act_title" class="text-3xl md:text-4xl font-serif font-bold text-emerald-900 mb-4">Aktīvā Atpūta un Apkārtne</h2>
+                <p data-i18n="act_desc" class="text-lg text-stone-600 max-w-2xl mx-auto">
+                    Viesu nama plašajā teritorijā un tās apkārtnē netrūkst iespēju gan sportiskām aktivitātēm, gan mierīgai dabas baudīšanai.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Aktivitāte 1 -->
+                <div class="reveal group">
+                    <div class="relative h-64 rounded-2xl overflow-hidden mb-5 shadow-md">
+                        <img src="https://site-665584.mozfiles.com/files/665584/galleries/15122503/large/IMG-20180519-WA0010.jpg?3144694" alt="Jūras pludmale" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-emerald-900/10 group-hover:bg-transparent transition-colors duration-300"></div>
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-2 rounded-full text-emerald-700 shadow-sm transform group-hover:rotate-12 transition-transform duration-300">
+                            <i data-lucide="sun" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <h3 data-i18n="act_1_title" class="text-xl font-bold text-stone-800 mb-2 group-hover:text-emerald-700 transition-colors duration-300">Pastaigas gar jūru</h3>
+                    <p data-i18n="act_1_desc" class="text-stone-600 leading-relaxed">Tikai 4 minūšu gājiena attālumā atrodas brīnišķīga, klusa smilšu pludmale, kas ideāli piemērota rīta skrējieniem vai romantiskai saulrieta vērošanai.</p>
+                </div>
+
+                <!-- Aktivitāte 2 -->
+                <div class="reveal reveal-delay-100 group">
+                    <div class="relative h-64 rounded-2xl overflow-hidden mb-5 shadow-md">
+                        <img src="https://site-665584.mozfiles.com/files/665584/galleries/15122503/large/IMG_0207.JPG?3144691" alt="Sporta laukums" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-emerald-900/10 group-hover:bg-transparent transition-colors duration-300"></div>
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-2 rounded-full text-emerald-700 shadow-sm transform group-hover:rotate-12 transition-transform duration-300">
+                            <i data-lucide="medal" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <h3 data-i18n="act_2_title" class="text-xl font-bold text-stone-800 mb-2 group-hover:text-emerald-700 transition-colors duration-300">Sporta laukumi</h3>
+                    <p data-i18n="act_2_desc" class="text-stone-600 leading-relaxed">Plašajā zālienā ir iekārtots volejbola un basketbola laukums jautrām sacensībām, kā arī daudz vietas citām brīvdabas spēlēm.</p>
+                </div>
+
+                <!-- Aktivitāte 3 -->
+                <div class="reveal reveal-delay-200 group">
+                    <div class="relative h-64 rounded-2xl overflow-hidden mb-5 shadow-md">
+                        <img src="https://site-665584.mozfiles.com/files/665584/galleries/15122503/large/20180513_115355.jpg?3144695" alt="Grils un pikniks" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                        <div class="absolute inset-0 bg-emerald-900/10 group-hover:bg-transparent transition-colors duration-300"></div>
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-2 rounded-full text-emerald-700 shadow-sm transform group-hover:rotate-12 transition-transform duration-300">
+                            <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <h3 data-i18n="act_3_title" class="text-xl font-bold text-stone-800 mb-2 group-hover:text-emerald-700 transition-colors duration-300">Pikniks un grils</h3>
+                    <p data-i18n="act_3_desc" class="text-stone-600 leading-relaxed">Viesu rīcībā ir ērta lapene, galdi ar krēsliem un speciāli ierīkota grila vieta, lai baudītu gardas maltītes svaigā gaisā.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Atsauksmju sadaļa -->
+    <section id="atsauksmes" class="py-20 bg-emerald-900 text-stone-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div class="max-w-2xl">
+                    <h2 data-i18n="rev_title" class="text-3xl md:text-4xl font-serif font-bold text-white mb-4">Viesu Atsauksmes</h2>
+                    <p data-i18n="rev_desc" class="text-emerald-100/80">
+                        Priecājamies par katru viesi un vienmēr cenšamies radīt neaizmirstamu un mājīgu atmosfēru.
+                    </p>
+                </div>
+                <div class="bg-white/10 rounded-xl p-4 flex items-center gap-4 backdrop-blur-sm border border-white/20 transform hover:scale-105 transition-transform duration-300 cursor-default">
+                    <div class="text-center">
+                        <span class="block text-3xl font-bold text-white">4.9</span>
+                        <span class="text-xs text-emerald-200">no 5 zvaigznēm</span>
+                    </div>
+                    <div class="h-10 w-px bg-white/30"></div>
+                    <div>
+                        <div class="flex text-yellow-400 mb-1">
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        </div>
+                        <span class="text-sm font-medium text-emerald-100">98 Google atsauksmes</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Atsauksme 1 -->
+                <div class="reveal bg-emerald-800/50 p-8 rounded-2xl border border-emerald-700/50 flex flex-col hover:bg-emerald-800 transition-colors duration-300 hover:shadow-xl hover:shadow-black/20 transform hover:-translate-y-1">
+                    <div class="flex text-yellow-400 mb-4 transform hover:scale-105 origin-left transition-transform">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-emerald-50 mb-6 italic flex-grow leading-relaxed">&quot;Ļoti labi kopta, skaista vieta. Viss ļoti tīrs, patīkama saimniece, padomāts par visu nepieciešamo.&quot;</p>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-white">Elina Millere</span>
+                        <span class="text-xs px-2 py-1 bg-white/10 rounded-full text-emerald-200 border border-emerald-500/30">Google</span>
+                    </div>
+                </div>
+
+                <!-- Atsauksme 2 -->
+                <div class="reveal reveal-delay-100 bg-emerald-800/50 p-8 rounded-2xl border border-emerald-700/50 flex flex-col hover:bg-emerald-800 transition-colors duration-300 hover:shadow-xl hover:shadow-black/20 transform hover:-translate-y-1">
+                    <div class="flex text-yellow-400 mb-4 transform hover:scale-105 origin-left transition-transform">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-emerald-50 mb-6 italic flex-grow leading-relaxed">&quot;Kolosāla vieta! Šeit par atpūtniekiem ir padomāts līdz katram sīkumam - sākot ar ērtām mājiņām, tīru vidi, grilu un ugunskura vietu.&quot;</p>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-white">Maija Beniuša</span>
+                        <span class="text-xs px-2 py-1 bg-white/10 rounded-full text-emerald-200 border border-emerald-500/30">Google</span>
+                    </div>
+                </div>
+
+                <!-- Atsauksme 3 -->
+                <div class="reveal reveal-delay-200 bg-emerald-800/50 p-8 rounded-2xl border border-emerald-700/50 flex flex-col hover:bg-emerald-800 transition-colors duration-300 hover:shadow-xl hover:shadow-black/20 transform hover:-translate-y-1">
+                    <div class="flex text-yellow-400 mb-4 transform hover:scale-105 origin-left transition-transform">
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    </div>
+                    <p class="text-emerald-50 mb-6 italic flex-grow leading-relaxed">&quot;Labākais viesu nams Latvijā. Biju tik patīkami pārsteigts par tīrību un mājīgumu. Saimnieki ir fantastiski cilvēki!&quot;</p>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-white">Igors Jancenko</span>
+                        <span class="text-xs px-2 py-1 bg-white/10 rounded-full text-emerald-200 border border-emerald-500/30">Google</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kājene / Kontakti -->
+    <footer id="kontakti" class="bg-stone-900 text-stone-400 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                
+                <!-- Par mums -->
+                <div class="reveal">
+                    <h3 class="text-white text-2xl font-serif font-bold tracking-wider mb-6">RĪTEŅI</h3>
+                    <p data-i18n="footer_about" class="mb-6">
+                        Komplekss ir lieliski piemērots mierīgai un komfortablai ilgtermiņa atpūtai pie jūras ģimenes un draugu lokā. Gaidīsim ciemos!
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#sākums" aria-label="Facebook" class="w-10 h-10 rounded-full bg-stone-800 flex items-center justify-center hover:bg-emerald-700 hover:text-white transition-all hover:scale-110 hover:-translate-y-1 duration-300">
+                            <i data-lucide="facebook" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Saites -->
+                <div class="reveal reveal-delay-100">
+                    <h4 data-i18n="footer_links" class="text-white text-lg font-bold mb-6">Noderīgas saites</h4>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="#mītnes" class="hover:text-emerald-400 transition-all hover:translate-x-2 inline-flex items-center gap-2 duration-300">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i> <span data-i18n="nav_acc">Mītnes</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#aktivitātes" class="hover:text-emerald-400 transition-all hover:translate-x-2 inline-flex items-center gap-2 duration-300">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i> <span data-i18n="nav_act">Aktivitātes</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#sākums" class="hover:text-emerald-400 transition-all hover:translate-x-2 inline-flex items-center gap-2 duration-300">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i> <span data-i18n="link_rules">Cenas un Noteikumi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#atsauksmes" class="hover:text-emerald-400 transition-all hover:translate-x-2 inline-flex items-center gap-2 duration-300">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i> <span data-i18n="nav_rev">Atsauksmes</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Kontakti -->
+                <div class="reveal reveal-delay-200">
+                    <h4 data-i18n="footer_contact" class="text-white text-lg font-bold mb-6">Sazināties ar mums</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4 group">
+                            <div class="bg-stone-800 p-2 rounded-lg group-hover:bg-emerald-900 transition-colors duration-300">
+                                <i data-lucide="map-pin" class="text-emerald-500 w-5 h-5"></i>
+                            </div>
+                            <span class="mt-1">&laquo;Rīteņi&raquo;, Ķesterciems,<br />LV-3113, Latvija</span>
+                        </li>
+                        <li class="flex items-center gap-4 group">
+                            <div class="bg-stone-800 p-2 rounded-lg group-hover:bg-emerald-900 transition-colors duration-300">
+                                <i data-lucide="phone" class="text-emerald-500 w-5 h-5"></i>
+                            </div>
+                            <a href="tel:+37129142764" class="hover:text-white transition-colors duration-300">+371 29142764</a>
+                        </li>
+                        <li class="flex items-center gap-4 group">
+                            <div class="bg-stone-800 p-2 rounded-lg group-hover:bg-emerald-900 transition-colors duration-300">
+                                <i data-lucide="mail" class="text-emerald-500 w-5 h-5"></i>
+                            </div>
+                            <a href="mailto:viesunamsriteni@gmail.com" class="hover:text-white transition-colors duration-300">viesunamsriteni@gmail.com</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+            
+            <div class="border-t border-stone-800 mt-12 pt-8 text-center text-sm">
+                <p>&copy; <span id="current-year"></span> Viesu nams &quot;Rīteņi&quot;. Visas tiesības aizsargātas.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Rezervācijas modālais logs -->
+    <div id="booking-modal" class="hidden fixed inset-0 z-[100] items-center justify-center p-4 bg-stone-900/80 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl fade-in relative transform transition-all duration-300 scale-95 opacity-0" id="modal-content">
+            
+            <!-- Galvene -->
+            <div class="bg-emerald-800 px-6 py-4 flex justify-between items-center text-white">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i> <span data-i18n="modal_title">Rezervācijas Pieprasījums</span>
+                </h3>
+                <button onclick="closeBooking()" class="text-emerald-200 hover:text-white transition-transform hover:rotate-90 duration-300 p-1 rounded-full hover:bg-emerald-700" aria-label="Aizvērt logu">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Saturs -->
+            <div class="p-6 md:p-8">
+                
+                <!-- Veiksmīgs ziņojums (paslēpts pēc noklusējuma) -->
+                <div id="success-message" class="hidden text-center py-8 fade-in">
+                    <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-600 animate-pulse">
+                        <i data-lucide="check-circle" class="w-10 h-10"></i>
+                    </div>
+                    <h4 data-i18n="modal_success" class="text-2xl font-bold text-stone-800 mb-2">Pieteikums saņemts!</h4>
+                    <p data-i18n="modal_success_desc" class="text-stone-600">
+                        Paldies! Mēs drīzumā ar Jums sazināsimies, lai apstiprinātu rezervāciju un pārrunātu detaļas.
+                    </p>
+                </div>
+
+                <!-- Forma -->
+                <form id="booking-form" class="space-y-5">
+                    <div>
+                        <label for="room-type" data-i18n="modal_room" class="block text-sm font-medium text-stone-700 mb-1">Mītnes veids</label>
+                        <select id="room-type" class="w-full border border-stone-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all shadow-sm hover:border-emerald-300 cursor-pointer">
+                            <option value="Viesu māja" data-i18n="acc_1_title">Viesu māja</option>
+                            <option value="Brīvdienu mājas" data-i18n="acc_2_title">Brīvdienu mājas</option>
+                            <option value="Pirts un kubls" data-i18n="acc_3_title">Pirts un kubls</option>
+                            <option value="Banketu zāle" data-i18n="acc_4_title">Banketu zāle</option>
+                            <option value="Viss komplekss" data-i18n="opt_all">Viss komplekss kopumā</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="arrival-date" data-i18n="modal_arr" class="block text-sm font-medium text-stone-700 mb-1">Ierašanās</label>
+                            <input id="arrival-date" type="date" required class="w-full border border-stone-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-shadow hover:border-emerald-300 shadow-sm" />
+                        </div>
+                        <div>
+                            <label for="departure-date" data-i18n="modal_dep" class="block text-sm font-medium text-stone-700 mb-1">Došanās prom</label>
+                            <input id="departure-date" type="date" required class="w-full border border-stone-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-shadow hover:border-emerald-300 shadow-sm" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="guest-count" data-i18n="modal_guests" class="block text-sm font-medium text-stone-700 mb-1">Viesu skaits</label>
+                            <input id="guest-count" type="number" min="1" value="2" class="w-full border border-stone-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-shadow hover:border-emerald-300 shadow-sm" />
+                        </div>
+                        <div>
+                            <label for="guest-name" data-i18n="modal_name" class="block text-sm font-medium text-stone-700 mb-1">Vārds, Uzvārds</label>
+                            <input id="guest-name" type="text" required placeholder="..." class="w-full border border-stone-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-shadow hover:border-emerald-300 shadow-sm" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="guest-contact" data-i18n="modal_contact" class="block text-sm font-medium text-stone-700 mb-1">Tālrunis vai E-pasts</label>
+                        <input id="guest-contact" type="text" required placeholder="+371 ... / @..." class="w-full border border-stone-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 outline-none transition-shadow hover:border-emerald-300 shadow-sm" />
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 mt-2 flex justify-center items-center gap-2">
+                        <span data-i18n="modal_btn">Nosūtīt pieteikumu</span> <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                    <p data-i18n="modal_note" class="text-xs text-center text-stone-500 mt-4">
+                        Šis ir rezervācijas pieprasījums. Cenas un pieejamība tiks precizēti sazinoties.
+                    </p>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript loģika -->
+    <script>
+        // Valodu vārdnīca (Translation Dictionary)
+        const translations = {
+            lv: {
+                nav_home: "Sākums", nav_acc: "Mītnes", nav_act: "Aktivitātes", nav_rev: "Atsauksmes", nav_cont: "Kontakti", btn_book: "Rezervēt", btn_book_now: "Rezervēt tūlīt",
+                hero_title: "Mierīga atpūta pie jūras", hero_desc: "Viesu nams «Rīteņi» atrodas Ķesterciemā, tikai 300 metru jeb 4 minūšu pastaigas attālumā no jūras krasta.",
+                btn_req: "Pieteikt atpūtu", btn_view: "Apskatīt piedāvājumu",
+                feat_1_title: "Tuvu Jūrai", feat_1_desc: "Jūra atrodas tikai 300 m attālumā, 4 minūšu rāmā pastaigā caur priežu mežu.",
+                feat_2_title: "Ģimenēm Draudzīgs", feat_2_desc: "Plaša teritorija, volejbola un basketbola laukumi, vieta dažādām spēlēm.",
+                feat_3_title: "Pirts un Kubls", feat_3_desc: "Sildoša pirtiņa un relaksējošs karsts kubls vakaros zem zvaigžņotām debesīm.",
+                feat_4_title: "Viss Atpūtai", feat_4_desc: "Teritorijā pieejama lapene ar galdiem un krēsliem, kā arī vieta grilēšanai.",
+                acc_title: "Mūsu Piedāvājums", acc_desc: "Izīrēt iespējams gan atsevišķus numuriņus un brīvdienu mājiņas, gan visu viesu namu kopumā. Izvēlieties sev piemērotāko!",
+                acc_1_title: "Viesu māja", acc_1_desc: "Plašs un mājīgs viesu nams lielākām kompānijām un ģimenēm.",
+                acc_2_title: "Brīvdienu mājas", acc_2_desc: "3 atsevišķas, mājīgas brīvdienu mājiņas mierīgai atpūtai ar terasi.",
+                acc_3_title: "Pirts un kubls", acc_3_desc: "Atsevišķa pirts māja ar atpūtas telpu, kamīnu un karsto kublu zvaigžņotām naktīm.",
+                acc_4_title: "Banketu zāle", acc_4_desc: "Lieliska vieta kāzām, jubilejām vai korporatīvajiem pasākumiem.",
+                act_title: "Aktīvā Atpūta un Apkārtne", act_desc: "Viesu nama plašajā teritorijā un tās apkārtnē netrūkst iespēju gan sportiskām aktivitātēm, gan mierīgai dabas baudīšanai.",
+                act_1_title: "Pastaigas gar jūru", act_1_desc: "Tikai 4 minūšu gājiena attālumā atrodas brīnišķīga, klusa smilšu pludmale, kas ideāli piemērota rīta skrējieniem vai romantiskai saulrieta vērošanai.",
+                act_2_title: "Sporta laukumi", act_2_desc: "Plašajā zālienā ir iekārtots volejbola un basketbola laukums jautrām sacensībām, kā arī daudz vietas citām brīvdabas spēlēm.",
+                act_3_title: "Pikniks un grils", act_3_desc: "Viesu rīcībā ir ērta lapene, galdi ar krēsliem un speciāli ierīkota grila vieta, lai baudītu gardas maltītes svaigā gaisā.",
+                rev_title: "Viesu Atsauksmes", rev_desc: "Priecājamies par katru viesi un vienmēr cenšamies radīt neaizmirstamu un mājīgu atmosfēru.",
+                footer_about: "Komplekss ir lieliski piemērots mierīgai un komfortablai ilgtermiņa atpūtai pie jūras ģimenes un draugu lokā. Gaidīsim ciemos!",
+                footer_links: "Noderīgas saites", footer_contact: "Sazināties ar mums", link_rules: "Cenas un Noteikumi",
+                modal_title: "Rezervācijas Pieprasījums", modal_room: "Mītnes veids", modal_arr: "Ierašanās", modal_dep: "Došanās prom", modal_guests: "Viesu skaits", modal_name: "Vārds, Uzvārds", modal_contact: "Tālrunis vai E-pasts",
+                modal_btn: "Nosūtīt pieteikumu", modal_note: "Šis ir rezervācijas pieprasījums. Cenas un pieejamība tiks precizēti sazinoties.",
+                modal_success: "Pieteikums saņemts!", modal_success_desc: "Paldies! Mēs drīzumā ar Jums sazināsimies, lai apstiprinātu rezervāciju un pārrunātu detaļas.",
+                opt_all: "Viss komplekss kopumā"
+            },
+            en: {
+                nav_home: "Home", nav_acc: "Stay", nav_act: "Activities", nav_rev: "Reviews", nav_cont: "Contact", btn_book: "Book Now", btn_book_now: "Book Now",
+                hero_title: "Peaceful Seaside Holiday", hero_desc: "Guest house 'Rīteņi' is located in Ķesterciems, just 300 meters or a 4-minute walk from the seashore.",
+                btn_req: "Request Booking", btn_view: "View Offers",
+                feat_1_title: "Close to the Sea", feat_1_desc: "The sea is only 300m away, a calm 4-minute walk through a pine forest.",
+                feat_2_title: "Family Friendly", feat_2_desc: "Large area, volleyball and basketball courts, space for various games.",
+                feat_3_title: "Sauna and Hot Tub", feat_3_desc: "A warming sauna and a relaxing hot tub for evenings under the starry sky.",
+                feat_4_title: "Everything for Rest", feat_4_desc: "A gazebo with tables and chairs, as well as a barbecue area.",
+                acc_title: "Our Offers", acc_desc: "You can rent individual rooms, holiday houses, or the entire guest house. Choose what suits you best!",
+                acc_1_title: "Guest House", acc_1_desc: "A spacious and cozy guest house for larger groups and families.",
+                acc_2_title: "Holiday Houses", acc_2_desc: "3 separate, cozy holiday houses with terraces for a peaceful rest.",
+                acc_3_title: "Sauna and Hot Tub", acc_3_desc: "A separate sauna building with a lounge, fireplace, and a hot tub.",
+                acc_4_title: "Banquet Hall", acc_4_desc: "A great place for weddings, anniversaries, or corporate events.",
+                act_title: "Active Recreation & Surroundings", act_desc: "There are plenty of opportunities for both sports activities and peaceful enjoyment of nature.",
+                act_1_title: "Walks by the Sea", act_1_desc: "Just a 4-minute walk away is a wonderful, quiet sandy beach, perfect for morning runs or watching romantic sunsets.",
+                act_2_title: "Sports Courts", act_2_desc: "The spacious lawn features a volleyball and basketball court for fun competitions, plus space for other games.",
+                act_3_title: "Picnic and BBQ", act_3_desc: "Guests have access to a comfortable gazebo, tables with chairs, and a specially designated BBQ spot for outdoor meals.",
+                rev_title: "Guest Reviews", rev_desc: "We are happy for every guest and always try to create a memorable and cozy atmosphere.",
+                footer_about: "The complex is perfectly suited for a peaceful and comfortable long-term seaside holiday with family and friends. We look forward to your visit!",
+                footer_links: "Useful Links", footer_contact: "Contact Us", link_rules: "Prices and Rules",
+                modal_title: "Booking Request", modal_room: "Accommodation Type", modal_arr: "Arrival", modal_dep: "Departure", modal_guests: "Number of Guests", modal_name: "Name, Surname", modal_contact: "Phone or Email",
+                modal_btn: "Send Request", modal_note: "This is a booking request. Prices and availability will be clarified upon contact.",
+                modal_success: "Request Received!", modal_success_desc: "Thank you! We will contact you shortly to confirm the reservation and discuss details.",
+                opt_all: "Entire complex"
+            },
+            ru: {
+                nav_home: "Главная", nav_acc: "Проживание", nav_act: "Мероприятия", nav_rev: "Отзывы", nav_cont: "Контакты", btn_book: "Бронь", btn_book_now: "Бронировать сейчас",
+                hero_title: "Спокойный отдых у моря", hero_desc: "Гостевой дом «Rīteņi» находится в Кестерциемсе, всего в 300 метрах или в 4 минутах ходьбы от берега моря.",
+                btn_req: "Забронировать", btn_view: "Смотреть предложения",
+                feat_1_title: "Близко к морю", feat_1_desc: "Море находится всего в 300 м, 4 минуты спокойной прогулки через сосновый лес.",
+                feat_2_title: "Для семьи", feat_2_desc: "Большая территория, волейбольные и баскетбольные площадки, место для игр.",
+                feat_3_title: "Баня и купель", feat_3_desc: "Жаркая баня и расслабляющая горячая купель по вечерам под звездным небом.",
+                feat_4_title: "Все для отдыха", feat_4_desc: "Беседка со столами и стульями, а также оборудованное место для гриля.",
+                acc_title: "Наши предложения", acc_desc: "Сдаются отдельные номера, дома для отпуска или весь гостевой дом целиком. Выбирайте то, что подходит именно вам!",
+                acc_1_title: "Гостевой дом", acc_1_desc: "Просторный и уютный гостевой дом для больших компаний и семей.",
+                acc_2_title: "Дома для отпуска", acc_2_desc: "3 отдельных уютных домика с террасой для спокойного отдыха.",
+                acc_3_title: "Баня и купель", acc_3_desc: "Отдельное здание бани с комнатой отдыха, камином и горячей купелью.",
+                acc_4_title: "Банкетный зал", acc_4_desc: "Отличное место для свадеб, юбилеев или корпоративных мероприятий.",
+                act_title: "Активный отдых и окрестности", act_desc: "Здесь нет недостатка в возможностях как для занятий спортом, так и для спокойного наслаждения природой.",
+                act_1_title: "Прогулки у моря", act_1_desc: "Всего в 4 минутах ходьбы находится чудесный, тихий песчаный пляж, идеально подходящий для утренних пробежек.",
+                act_2_title: "Спортивные площадки", act_2_desc: "На просторном газоне оборудованы волейбольная и баскетбольная площадки для веселых соревнований.",
+                act_3_title: "Пикник и гриль", act_3_desc: "В распоряжении гостей удобная беседка, столы со стульями и специально отведенное место для гриля.",
+                rev_title: "Отзывы гостей", rev_desc: "Мы рады каждому гостю и всегда стараемся создать незабываемую и уютную атмосферу.",
+                footer_about: "Комплекс отлично подходит для спокойного и комфортного отдыха у моря в кругу семьи и друзей. Ждем вас в гости!",
+                footer_links: "Полезные ссылки", footer_contact: "Свяжитесь с нами", link_rules: "Цены и правила",
+                modal_title: "Запрос на бронирование", modal_room: "Тип размещения", modal_arr: "Прибытие", modal_dep: "Отъезд", modal_guests: "Количество гостей", modal_name: "Имя, Фамилия", modal_contact: "Телефон или E-mail",
+                modal_btn: "Отправить запрос", modal_note: "Это запрос на бронирование. Цены и наличие будут уточнены при контакте.",
+                modal_success: "Запрос получен!", modal_success_desc: "Спасибо! Мы свяжемся с Вами в ближайшее время для подтверждения бронирования и обсуждения деталей.",
+                opt_all: "Весь комплекс"
+            }
+        };
+
+        // Funkcija valodas nomaiņai
+        function changeLang(lang) {
+            // Atjaunojam tekstus visos elementos ar data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            // Atjauninām pogu vizuālo stāvokli (aktīvs / neaktīvs)
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('opacity-100');
+                    btn.classList.remove('opacity-60');
+                } else {
+                    btn.classList.remove('opacity-100');
+                    btn.classList.add('opacity-60');
+                }
+            });
+            
+            // Saglabājam izvēli, lai atcerētos nākamo reizi
+            localStorage.setItem('selectedLang', lang);
+            document.documentElement.lang = lang;
+        }
+
+        // Pārbaudām, vai lietotājam jau ir saglabāta valoda no iepriekšējās reizes
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('selectedLang') || 'lv';
+            changeLang(savedLang);
+        });
+
+        // Inicializējam Lucide ikonas
+        lucide.createIcons();
+
+        // Kājones gads
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Ritināšanas animācijas (Intersection Observer)
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                } else {
+                    entry.target.classList.remove('active'); // Noņem klasi, lai animācija varētu atkārtoties
+                }
+            });
+        }, {
+            root: null,
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Navigācijas ritināšanas efekts
+        const navbar = document.getElementById('navbar');
+        const logoText = document.getElementById('logo-text');
+        const desktopLinks = document.querySelectorAll('.desktop-link');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const menuIconOpen = document.getElementById('menu-icon-open');
+        const menuIconClose = document.getElementById('menu-icon-close');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white', 'shadow-md', 'py-3');
+                navbar.classList.remove('bg-transparent', 'py-5');
+                logoText.classList.add('text-emerald-800');
+                logoText.classList.remove('text-white');
+                desktopLinks.forEach(link => {
+                    link.classList.add('text-stone-800', 'hover:bg-stone-100', 'hover:text-emerald-700');
+                    link.classList.remove('text-white', 'hover:bg-white/20');
+                });
+                mobileMenuBtn.classList.add('text-stone-800', 'bg-stone-100', 'hover:bg-stone-200');
+                mobileMenuBtn.classList.remove('text-white', 'bg-black/20', 'hover:bg-black/40');
+                
+                // Valodu slēdža rāmja krāsa uz balta fona
+                document.querySelectorAll('.border-white\\/40').forEach(el => {
+                    el.classList.add('border-stone-300', 'bg-stone-50');
+                    el.classList.remove('border-white/40', 'bg-black/10');
+                });
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.add('text-stone-800');
+                    btn.classList.remove('text-white');
+                });
+                document.querySelectorAll('.text-white\\/50').forEach(el => {
+                    el.classList.add('text-stone-400');
+                    el.classList.remove('text-white/50');
+                });
+
+            } else {
+                navbar.classList.remove('bg-white', 'shadow-md', 'py-3');
+                navbar.classList.add('bg-transparent', 'py-5');
+                logoText.classList.remove('text-emerald-800');
+                logoText.classList.add('text-white');
+                desktopLinks.forEach(link => {
+                    link.classList.remove('text-stone-800', 'hover:bg-stone-100', 'hover:text-emerald-700');
+                    link.classList.add('text-white', 'hover:bg-white/20');
+                });
+                mobileMenuBtn.classList.remove('text-stone-800', 'bg-stone-100', 'hover:bg-stone-200');
+                mobileMenuBtn.classList.add('text-white', 'bg-black/20', 'hover:bg-black/40');
+                
+                // Valodu slēdža atiestatīšana
+                document.querySelectorAll('.border-stone-300').forEach(el => {
+                    el.classList.remove('border-stone-300', 'bg-stone-50');
+                    el.classList.add('border-white/40', 'bg-black/10');
+                });
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.remove('text-stone-800');
+                    btn.classList.add('text-white');
+                });
+                document.querySelectorAll('.text-stone-400').forEach(el => {
+                    if(el.textContent === '|') {
+                        el.classList.remove('text-stone-400');
+                        el.classList.add('text-white/50');
+                    }
+                });
+            }
+        });
+
+        // Mobilās izvēlnes funkcijas
+        const mobileMenu = document.getElementById('mobile-menu');
+        let isMobileMenuOpen = false;
+
+        function toggleMobileMenu() {
+            isMobileMenuOpen = !isMobileMenuOpen;
+            if (isMobileMenuOpen) {
+                mobileMenu.classList.remove('hidden');
+                menuIconOpen.classList.add('hidden');
+                menuIconClose.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+                menuIconOpen.classList.remove('hidden');
+                menuIconClose.classList.add('hidden');
+            }
+        }
+
+        // Modālā loga funkcijas (Rezervācija)
+        const bookingModal = document.getElementById('booking-modal');
+        const modalContent = document.getElementById('modal-content');
+        const roomTypeSelect = document.getElementById('room-type');
+        const bookingForm = document.getElementById('booking-form');
+        const successMessage = document.getElementById('success-message');
+
+        function openBooking(room = 'Viesu māja') {
+            roomTypeSelect.value = room;
+            bookingModal.classList.remove('hidden');
+            bookingModal.classList.add('flex');
+            
+            // Eleganta atvēršanās animācija
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            
+            // Atiestatām formu
+            bookingForm.classList.remove('hidden');
+            successMessage.classList.add('hidden');
+            bookingForm.reset();
+        }
+
+        function closeBooking() {
+            // Aizvēršanās animācija
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                bookingModal.classList.add('hidden');
+                bookingModal.classList.remove('flex');
+            }, 300); // Sagaida CSS tranzīciju beigas
+        }
+
+        // Noklikšķinot ārpus modālā loga - to aizvērt
+        bookingModal.addEventListener('click', (e) => {
+            if (e.target === bookingModal) {
+                closeBooking();
+            }
+        });
+
+        // Formas nosūtīšana
+        bookingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Parādām veiksmīgu ziņojumu
+            bookingForm.classList.add('hidden');
+            successMessage.classList.remove('hidden');
+            
+            // Automātiski aizvērt pēc 3 sekundēm
+            setTimeout(() => {
+                closeBooking();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
